@@ -5,6 +5,7 @@ Plain-language multi-fiat **Solana Pay checkout**, **pool liquidity safety guard
 Built from scratch starting **December 7, 2026** for the **Superteam x CoinGecko: Long Tail Hackathon** (**Consumer Apps** track).
 
 - **Live Web Checkout & Blink:** https://seois011011-hue.github.io/solana-anypay/
+- **HD Walkthrough Video (1080p):** https://youtu.be/BkVncUNmwGc (source: [`demo/anypay-demo.mp4`](./demo/anypay-demo.mp4) & Release `v1.0.0`)
 - **Solana Actions Descriptor:** https://seois011011-hue.github.io/solana-anypay/actions.json
 
 > **Data by CoinGecko API** — Every multi-fiat checkout quote, DEX liquidity verdict, and rate ticker explicitly attributes [CoinGecko API](https://www.coingecko.com/en/api).
