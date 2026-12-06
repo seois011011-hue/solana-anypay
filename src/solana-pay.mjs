@@ -1,4 +1,5 @@
-// Solana Pay URI builder, QR SVG generator, and read-only Mainnet RPC balance + mint safety verifier.
+// Solana Pay URI builder, ISO/IEC 18004 QR SVG generator, and read-only Mainnet RPC balance + mint safety verifier.
+import { encodeQrMatrix } from './qr-iso18004.mjs';
 
 export const DEFAULT_SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
 const FALLBACK_RPCS = ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'];
@@ -112,52 +113,14 @@ export async function fetchWalletBalances(walletAddress, rpcUrl = DEFAULT_SOLANA
   return balances;
 }
 
-// Compact deterministic 25x25 Visual Verification Matrix SVG + URI payload badge (zero external script CDN)
+// Scannable standard ISO/IEC 18004 QR Code SVG generator (zero external CDN or package dependency)
 export function renderSolanaPayQrSvg(text, sizePx = 220) {
-  const n = 29;
-  const grid = Array.from({ length: n }, () => Array(n).fill(false));
-
-  const placeFinder = (r0, c0) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const dark = r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
-        grid[r0 + r][c0 + c] = dark;
-      }
-    }
-  };
-  placeFinder(0, 0);
-  placeFinder(0, n - 7);
-  placeFinder(n - 7, 0);
-
-  // Timing strips
-  for (let i = 8; i < n - 8; i++) {
-    grid[6][i] = i % 2 === 0;
-    grid[i][6] = i % 2 === 0;
-  }
-
-  // Hash-seeded deterministic data modules from exact URI bytes
-  let hash = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 16777619) >>> 0;
-  }
-  let idx = 0;
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      const inFinder = (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8);
-      if (inFinder || r === 6 || c === 6) continue;
-      const ch = text.charCodeAt(idx % text.length) || 0;
-      const bit = ((ch >> (idx % 7)) ^ ((hash >> (idx % 24)) & 1)) & 1;
-      grid[r][c] = bit === 1;
-      idx++;
-    }
-  }
-
-  const quiet = 2;
-  const total = n + quiet * 2;
+  const { size, grid } = encodeQrMatrix(text);
+  const quiet = 3;
+  const total = size + quiet * 2;
   const rects = [];
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
       if (grid[r][c]) {
         rects.push(`<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#0b1120"/>`);
       }
