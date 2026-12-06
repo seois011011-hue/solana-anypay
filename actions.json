@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "pathPattern": "/pay*",
+      "apiPath": "/index.html"
+    },
+    {
+      "pathPattern": "/**",
+      "apiPath": "https://seois011011-hue.github.io/solana-anypay/"
+    }
+  ]
+}
